@@ -1,0 +1,28 @@
+[
+  {
+    "id": "website",
+    "name": "Website",
+    "description": "courrel.com, the docs and the help pages",
+    "url": "https://courrel.com"
+  },
+  {
+    "id": "dashboard",
+    "name": "Dashboard",
+    "description": "Signing in and managing your domains at app.courrel.com",
+    "url": "https://app.courrel.com/login"
+  },
+  {
+    "id": "api",
+    "name": "Sending API",
+    "description": "The API your code calls to send email",
+    "url": "https://app.courrel.com/health",
+    "expectJson": { "status": "ok" }
+  },
+  {
+    "id": "processing",
+    "name": "Email processing",
+    "description": "The queue that hands your emails to the mail server",
+    "url": "https://app.courrel.com/ready",
+    "expectJson": { "status": "ready" }
+  }
+]

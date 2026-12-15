@@ -1,0 +1,75 @@
+name: Check Courrel
+
+# Every 5 minutes (GitHub's shortest schedule; it can run a few minutes late when GitHub is busy).
+# Free: this repository is public, and GitHub doesn't charge for its standard runners on public repositories.
+on:
+  # SCHEDULE-PLACEHOLDER
+  workflow_dispatch:
+    inputs:
+      probe_smtp:
+        description: 'Also try to reach the mail server on port 25 (diagnostic only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: status-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Load the last results
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:status.json > out/status.json || true
+          fi
+
+      - name: Run the checks
+        run: node scripts/check.mjs checks.json out/status.json
+
+      - name: Save the results to the data branch
+        # One commit, replaced each time, so the repository doesn't grow by 288 commits a day.
+        run: |
+          cd out
+          git init -q -b data
+          git config user.name 'courrel-status'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add status.json
+          git commit -q -m "Status at $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Keep the schedule switched on
+        # GitHub switches off scheduled runs in a public repository after 60 days with no activity.
+        # A one-line date change on the main branch every 30 days counts as activity.
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 30 * 86400 )) ]; then
+            date -u +%Y-%m-%d > .keepalive
+            git config user.name 'courrel-status'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add .keepalive
+            git commit -q -m 'Keep the 5-minute checks switched on'
+            git push -q
+          fi
+
+      - name: Try the mail server on port 25
+        if: ${{ inputs.probe_smtp }}
+        continue-on-error: true
+        run: |
+          if timeout 10 bash -c 'exec 3<>/dev/tcp/mail.courrel.com/25 && head -c 200 <&3'; then
+            echo "PORT25=reachable"
+          else
+            echo "PORT25=blocked-or-down"
+          fi
