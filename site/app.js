@@ -3,7 +3,7 @@
   'use strict';
 
   const SOURCES = ['https://raw.githubusercontent.com/chabdullahdev/courrel-status/data/status.json', '/status.json'];
-  const STALE_MIN = 20;
+  const STALE_MIN = 60; // GitHub's scheduler often runs 10-30 minutes late; only call it late after an hour
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -40,6 +40,7 @@
     return `${Math.round(h / 24)} days`;
   }
 
+  const sinceFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const dayFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const whenFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -76,7 +77,13 @@
     const nDays = narrow ? 30 : 90;
     const days = utcDays(nDays);
     const interval = data.intervalMinutes || 5;
-    $('range-label').textContent = `${nDays} days`;
+    // Only count days the checker has data for, so a new page doesn't claim 90 days of uptime.
+    const firstDay = Object.keys(data.days ?? {}).sort()[0];
+    const since = firstDay ? sinceFmt.format(new Date(`${firstDay}T00:00:00Z`)) : null;
+    const partial = firstDay && firstDay > days[0];
+    $('range-label').textContent = partial ? `since ${since}` : `${nDays} days`;
+    $('range-prefix').textContent = partial ? 'Uptime ' : 'Uptime over the last ';
+    $('incidents-note').textContent = partial ? `Since ${since}` : 'Last 90 days';
 
     // Overall state
     const down = services.filter((s) => s.status === 'down');
@@ -98,10 +105,10 @@
     head.className = `headline ${cls}`;
     $('headline-text').textContent = text;
     $('subline').textContent = stale
-      ? `The last check was ${ago(data.updated)}, so checks are running late. This shows the last result.`
+      ? `The last check was ${ago(data.updated)}. Checks are running late, so this shows the last result.`
       : down.length
         ? `We know, and we're on it. Last checked ${ago(data.updated)}.`
-        : `Last checked ${ago(data.updated)}. Checked every ${interval} minutes.`;
+        : `Last checked ${ago(data.updated)}.`;
     document.title = down.length ? `${text} · Courrel status` : 'Courrel status';
 
     // Services
@@ -120,7 +127,7 @@
           })
           .join('');
         const pct = total ? (up / total) * 100 : null;
-        const pctText = pct == null ? 'No data yet' : `${pct >= 99.995 ? '100' : pct.toFixed(2)}% uptime`;
+        const pctText = pct == null ? 'No data yet' : `${pct >= 99.995 ? '100' : pct.toFixed(2)}% uptime${partial ? ` since ${since}` : ''}`;
         const why = s.status === 'down' && s.reason ? `<p class="svc-why">Down since ${esc(whenFmt.format(new Date(s.since)))}. It ${esc(s.reason)}.</p>` : '';
         return `<li class="service">
           <div class="svc-top">
@@ -128,7 +135,7 @@
             <span class="pill ${esc(s.status)}">${STATUS_WORD[s.status] ?? esc(s.status)}</span>
           </div>
           ${why}
-          <div class="bars" role="img" aria-label="${esc(`${s.name}: ${pctText} over ${nDays} days`)}">${bars}</div>
+          <div class="bars" role="img" aria-label="${esc(`${s.name}: ${pctText}${partial ? '' : ` over ${nDays} days`}`)}">${bars}</div>
           <div class="svc-foot"><span>${nDays} days ago</span><span class="uptime">${pctText}</span><span>Today</span></div>
         </li>`;
       })
@@ -150,7 +157,7 @@
             </li>`;
           })
           .join('')
-      : '<li class="empty">No outages in the last 90 days.</li>';
+      : `<li class="empty">${partial ? `No outages since ${esc(since)}.` : 'No outages in the last 90 days.'}</li>`;
   }
 
   function failed() {
