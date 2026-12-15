@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const SOURCES = ['/status.json', 'https://raw.githubusercontent.com/chabdullahdev/courrel-status/data/status.json'];
+  const SOURCES = ['https://raw.githubusercontent.com/chabdullahdev/courrel-status/data/status.json', '/status.json'];
   const STALE_MIN = 20;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

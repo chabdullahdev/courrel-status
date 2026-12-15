@@ -1,0 +1,35 @@
+name: Publish page
+
+# Copies site/ to the gh-pages branch, which GitHub Pages serves at status.courrel.com.
+# Runs only when the page itself changes, not on every check.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-page
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Push site/ to gh-pages
+        run: |
+          cp -r site out
+          echo 'status.courrel.com' > out/CNAME
+          touch out/.nojekyll
+          cd out
+          git init -q -b gh-pages
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "Publish page from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
