@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courrel status</title>
+  <meta name="description" content="Live status and uptime for Courrel: the website, dashboard, sending API and email processing, checked every 5 minutes.">
+  <meta name="theme-color" content="#070909">
+  <link rel="canonical" href="https://status.courrel.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/ManropeVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:title" content="Courrel status">
+  <meta property="og:description" content="Live status and uptime for Courrel, checked every 5 minutes.">
+  <meta property="og:url" content="https://status.courrel.com/">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <a class="logo" href="https://courrel.com" aria-label="Courrel home">courrel<i class="logo-dot" aria-hidden="true"></i></a>
+      <span class="top-label">Status</span>
+      <a class="top-link" href="https://courrel.com">courrel.com <span aria-hidden="true">&rarr;</span></a>
+    </header>
+
+    <main>
+      <section class="hero" aria-live="polite">
+        <p class="eyebrow">Courrel status</p>
+        <h1 id="headline" class="headline is-loading"><span class="pulse" aria-hidden="true"></span><span id="headline-text">Checking&hellip;</span></h1>
+        <p id="subline" class="subline">Loading the latest results.</p>
+      </section>
+
+      <section class="block" aria-labelledby="services-title">
+        <div class="block-head">
+          <h2 id="services-title">Services</h2>
+          <p class="block-note"><span class="hide-sm" id="range-prefix">Uptime over the last </span><span id="range-label">90 days</span></p>
+        </div>
+        <ul id="services" class="services">
+          <li class="service skeleton" aria-hidden="true"></li>
+          <li class="service skeleton" aria-hidden="true"></li>
+          <li class="service skeleton" aria-hidden="true"></li>
+          <li class="service skeleton" aria-hidden="true"></li>
+        </ul>
+        <div class="legend" aria-hidden="true">
+          <span><i class="sw sw-up"></i>No downtime</span>
+          <span><i class="sw sw-part"></i>Some downtime</span>
+          <span><i class="sw sw-down"></i>Major downtime</span>
+          <span><i class="sw sw-none"></i>No data</span>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="incidents-title">
+        <div class="block-head">
+          <h2 id="incidents-title">Outages</h2>
+          <p class="block-note" id="incidents-note">Last 90 days</p>
+        </div>
+        <ol id="incidents" class="incidents"></ol>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Each service is checked every 5 minutes from outside Courrel&rsquo;s servers, and only counts as down after two failed tries in a row.</p>
+      <p class="foot-links">
+        <a href="https://courrel.com">courrel.com</a>
+        <a href="https://courrel.com/help">Help</a>
+        <a href="mailto:contact@courrel.com">contact@courrel.com</a>
+      </p>
+    </footer>
+  </div>
+
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <noscript><p class="noscript">This page needs JavaScript to show live results.</p></noscript>
+  <script src="/app.js" defer></script>
+</body>
+</html>
