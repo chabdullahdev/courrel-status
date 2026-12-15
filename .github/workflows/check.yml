@@ -3,7 +3,8 @@ name: Check Courrel
 # Every 5 minutes (GitHub's shortest schedule; it can run a few minutes late when GitHub is busy).
 # Free: this repository is public, and GitHub doesn't charge for its standard runners on public repositories.
 on:
-  # SCHEDULE-PLACEHOLDER
+  schedule:
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
     inputs:
       probe_smtp:
