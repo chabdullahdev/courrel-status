@@ -6,7 +6,7 @@ It runs entirely outside Courrel's own server, so it keeps working when that ser
 
 ## How it works
 
-- **The checker** (`scripts/check.mjs`) runs on GitHub Actions every 5 minutes (`.github/workflows/check.yml`).
+- **The checker** (`scripts/check.mjs`) runs on GitHub Actions every 15 minutes (`.github/workflows/check.yml`).
   It checks each service in `checks.json` from outside, and a service only counts as down after two failed
   tries 15 seconds apart.
 - **The results** go to `status.json` on the `data` branch. That branch holds one commit, replaced on each run,
