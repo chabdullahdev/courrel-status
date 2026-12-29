@@ -1,4 +1,4 @@
-// Courrel status checker. Runs on GitHub Actions every 5 minutes (see .github/workflows/check.yml).
+// Courrel status checker. Runs on GitHub Actions every 15 minutes (see .github/workflows/check.yml).
 //
 //   node scripts/check.mjs <checks.json> <status.json>
 //
@@ -123,7 +123,7 @@ const ids = new Set(checks.map((c) => c.id));
 state.incidents = state.incidents.filter((i) => ids.has(i.service) && (!i.end || i.end.slice(0, 10) >= cutoff));
 
 state.updated = nowIso;
-state.intervalMinutes = 5;
+state.intervalMinutes = 15;
 state.keepDays = KEEP_DAYS;
 
 await writeFile(statusPath, JSON.stringify(state) + '\n');

@@ -1,9 +1,9 @@
-// Reads the latest results (status.json, written by the 5-minute checker) and draws the page.
+// Reads the latest results (status.json, written by the 15-minute checker) and draws the page.
 (() => {
   'use strict';
 
   const SOURCES = ['https://raw.githubusercontent.com/chabdullahdev/courrel-status/data/status.json', '/status.json'];
-  const STALE_MIN = 60; // GitHub's scheduler often runs 10-30 minutes late; only call it late after an hour
+  const STALE_MIN = 45; // Checks run every 15 minutes; call them late after three missed runs
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -76,7 +76,7 @@
     const narrow = window.matchMedia('(max-width: 640px)').matches;
     const nDays = narrow ? 30 : 90;
     const days = utcDays(nDays);
-    const interval = data.intervalMinutes || 5;
+    const interval = data.intervalMinutes || 15;
     // Only count days the checker has data for, so a new page doesn't claim 90 days of uptime.
     const firstDay = Object.keys(data.days ?? {}).sort()[0];
     const since = firstDay ? sinceFmt.format(new Date(`${firstDay}T00:00:00Z`)) : null;
